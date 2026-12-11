@@ -60,6 +60,7 @@ test('widgetMetadataSchema accepts unknown i18n locale keys, 0.0.7 music metadat
         { name: 'folder', title: '目录', type: 'folder' },
         { name: 'cfg', title: '配置', type: 'configId' },
       ],
+      globalActions: [{ id: 'connect', title: '连接账号', functionName: 'connectAccount' }],
       modules: [
         {
           id: 'musicGenres',

@@ -388,3 +388,28 @@ test('generates typed declarations for Rex 0.0.9 editActions handlers', async ()
   );
   assertDtsTypechecks(dts);
 });
+
+test('generates typed declarations for Rex 0.1.0 globalActions handlers', async () => {
+  const { dts, errors } = await generateTypesFromOutput(`var WidgetMetadata = {
+  id: 'rex.example.web-auth',
+  title: '网页配置示例',
+  version: '1.0.0',
+  requiredVersion: '0.1.0',
+  globalParams: [{ name: 'authCode', title: '授权码', type: 'input' }],
+  globalActions: [
+    { id: 'openForCallback', title: '打开网页并回调', functionName: 'openForCallback' },
+    { id: 'onAuthCallback', title: '处理授权回调', functionName: 'onAuthCallback' },
+    { id: 'list', title: '与入口同名', functionName: 'loadItems' },
+  ],
+  modules: [{ id: 'list', title: '列表', functionName: 'loadItems' }],
+};
+`);
+
+  expect(errors).toEqual([]);
+  expect(dts).toContain(
+    'declare let onAuthCallback: (params: RexExampleWebAuth.GlobalParams & WidgetGlobalActionParams) => WidgetActionResult | void | Promise<WidgetActionResult | void>;',
+  );
+  expect(dts).toContain('declare let openForCallback:');
+  expect(dts).not.toContain('globalActions:loadItems');
+  assertDtsTypechecks(dts);
+});

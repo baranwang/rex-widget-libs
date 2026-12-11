@@ -165,7 +165,14 @@ function generateFunctionTypesFactory(api: RsbuildPluginAPI, sourceFile: SourceF
         });
       }
 
-      generateModuleInterfaces(nameSpaceName, sourceFile, entries, globalParamNames, widgetMetadataObject.globalParams);
+      generateModuleInterfaces(
+        nameSpaceName,
+        sourceFile,
+        entries,
+        globalParamNames,
+        widgetMetadataObject.globalParams,
+        widgetMetadataObject.globalActions,
+      );
     } catch (error) {
       api.logger.error(`生成函数类型失败: ${entry}`, error);
     }
@@ -287,12 +294,46 @@ function generateEditActionFunctions(
   }
 }
 
+function generateGlobalActionFunctions(
+  nameSpaceName: string,
+  sourceFile: SourceFile,
+  globalActions: WidgetAction[],
+  declaredFunctionNames: Set<string>,
+): void {
+  for (const action of globalActions) {
+    if (!action.functionName || declaredFunctionNames.has(action.functionName)) {
+      continue;
+    }
+    const fnName = action.functionName;
+    declaredFunctionNames.add(fnName);
+    sourceFile.addStatements(`\n//#region globalActions:${fnName}`);
+    sourceFile.addVariableStatement({
+      declarationKind: VariableDeclarationKind.Let,
+      hasDeclareKeyword: true,
+      declarations: [
+        {
+          name: fnName,
+          type: `(params: ${nameSpaceName}.GlobalParams & WidgetGlobalActionParams) => WidgetActionResult | void | Promise<WidgetActionResult | void>`,
+        },
+      ],
+      docs: [
+        {
+          kind: StructureKind.JSDoc,
+          description: `Global action handler: ${fnName}`,
+        },
+      ],
+    });
+    sourceFile.addStatements(`//#endregion globalActions:${fnName}`);
+  }
+}
+
 function generateModuleInterfaces(
   nameSpaceName: string,
   sourceFile: SourceFile,
   entries: EntryDescriptor[],
   globalParamNames: ReadonlySet<string>,
   globalParams?: WidgetModuleParam[],
+  globalActions?: WidgetAction[],
 ): void {
   const entriesByFunctionName = new Map<string, EntryDescriptor[]>();
   for (const entry of entries) {
@@ -375,6 +416,7 @@ function generateModuleInterfaces(
     globalParams,
   );
   generateEditActionFunctions(sourceFile, entries, entryParamsTypeByEntry, declaredFunctionNames);
+  generateGlobalActionFunctions(nameSpaceName, sourceFile, globalActions ?? [], declaredFunctionNames);
 }
 
 // 文件处理工具

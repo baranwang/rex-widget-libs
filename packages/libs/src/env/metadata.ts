@@ -18,7 +18,7 @@ interface WidgetMetadata {
   site?: string;
   /** Widget 版本（Rex 必填，修改模块后递增） */
   version?: string;
-  /** 最低脚本引擎版本（Rex 必填；已发布基线为 0.0.6，音乐/听书为 0.0.7，自定义按钮与条目菜单为 0.0.9） */
+  /** 最低脚本引擎版本（Rex 必填；已发布基线为 0.0.6，音乐/听书为 0.0.7，编辑页按钮与条目菜单为 0.0.9，全局设置按钮、Widget.openWebView、Widget.alert 与网页回调为 0.1.0） */
   requiredVersion?: string;
   /**
    * 声明整个模块的内容类型（Rex 0.0.7+，依赖此字段时需设置 requiredVersion 为 0.0.7）
@@ -58,6 +58,8 @@ interface WidgetMetadata {
    * 全局参数配置，对所有入口生效
    */
   globalParams?: WidgetModuleParam[];
+  /** 模块详情 / 全局设置页「模块操作」里的自定义按钮（Rex 0.1.0+） */
+  globalActions?: WidgetAction[];
   /** 功能模块列表 */
   modules: WidgetModule[];
   /** 搜索入口配置（与 modules 项使用相同结构） */
@@ -65,7 +67,7 @@ interface WidgetMetadata {
 }
 
 /**
- * 自定义操作声明（Rex 0.0.9+，用于模块 `editActions` 或条目 `actions`）
+ * 自定义操作声明（Rex 0.0.9+，用于模块 `editActions` 或条目 `actions`；Rex 0.1.0+ 也用于顶层 `globalActions`）
  */
 interface WidgetAction {
   /** 操作唯一标识（稳定字符串，回调时作为 actionId 传入） */
@@ -95,13 +97,35 @@ interface WidgetItemActionParams {
 }
 
 /**
- * 自定义操作回调返回值（Rex 0.0.9+，支持 async，两个字段均可省略）
+ * 全局设置按钮回调额外注入的参数（Rex 0.1.0+，与模块全局参数合并传入，值均为字符串）
+ */
+interface WidgetGlobalActionParams {
+  /** 模块 ID（WidgetMetadata.id） */
+  moduleId: string;
+  /** 被点击或被回调唤起的操作 ID */
+  actionId: string;
+  /** 由网页回调（rex://module-callback）唤起时的完整回调地址 */
+  callbackUrl?: string;
+  /** 由网页回调唤起时附带的其他 query 参数 */
+  [key: string]: string | undefined;
+}
+
+/**
+ * 自定义操作回调返回值（Rex 0.0.9+，支持 async，所有字段均可省略）
  */
 interface WidgetActionResult {
   /** 展示给用户的提示文案 */
   message?: string;
   /** 为 true 时请求 Rex 刷新相关预览或列表 */
   refresh?: boolean;
+  /** 打开网页（仅 http / https，Rex 0.1.0+，仅全局设置操作或回调动作中生效；App 自动附带 callback 参数） */
+  openUrl?: string;
+  /** 打开网页时的标题（Rex 0.1.0+） */
+  title?: string;
+  /** 网页完成后回调的 globalActions 操作 ID；省略时回调直接写入 Widget.storage（Rex 0.1.0+） */
+  callbackAction?: string;
+  /** 回写 WidgetMetadata.globalParams 中已声明的参数（忽略未声明键与 userId / configId，Rex 0.1.0+） */
+  globalParams?: Record<string, string>;
 }
 
 interface BaseWidgetModule {

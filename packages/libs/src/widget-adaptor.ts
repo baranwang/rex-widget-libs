@@ -38,6 +38,38 @@ export interface HttpResponse<T = unknown> {
   headers: Record<string, string>;
 }
 
+/** Widget.alert 选项（Rex 0.1.0+） */
+export interface AlertOptions {
+  title?: string;
+  message?: string;
+  confirmText?: string;
+  /** 传入时展示双按钮确认框 */
+  cancelText?: string;
+  destructive?: boolean;
+}
+
+export interface AlertResult {
+  confirmed: boolean;
+  cancelled: boolean;
+}
+
+/** Widget.openWebView 选项（Rex 0.1.0+；仅 http / https，App 自动在网址上附带 callback 参数） */
+export interface OpenWebViewOptions {
+  url: string;
+  title?: string;
+  /** 网页完成后回调的 globalActions 操作 ID；省略时回调直接写入 Widget.storage */
+  callbackAction?: string;
+  /** iOS 使用 ASWebAuthenticationSession */
+  authSession?: boolean;
+  /** iOS 使用不共享 Cookie 的 ASWebAuthenticationSession */
+  ephemeral?: boolean;
+}
+
+/** Rex 0.1.0 的原生弹窗与打开网页只存在于 App 内，本地 Node 环境无法模拟 */
+function appOnly(name: string): never {
+  throw new Error(`Widget.${name} 仅在 Rex App（引擎 0.1.0+）的全局设置操作或回调动作中可用，本地 Node 环境不支持`);
+}
+
 export interface TmdbRequestOptions {
   headers?: Record<string, string>;
   params?: HttpQueryParams;
@@ -366,6 +398,17 @@ export const WidgetAdaptor = {
       fs.rmSync(STORAGE_CONFIG.DIR, { recursive: true, force: true });
     },
   },
+  /**
+   * 原生提示 / 确认框（Rex 0.1.0+，仅全局设置操作或回调动作中可用）
+   */
+  alert: async (
+    _titleOrOptions: string | AlertOptions,
+    _message?: string,
+  ): Promise<AlertResult> => appOnly('alert'),
+  /**
+   * 打开网页并自动附带 callback 参数（Rex 0.1.0+，仅全局设置操作或回调动作中可用；App 不读取网页 Cookie / DOM）
+   */
+  openWebView: async (_urlOrOptions: string | OpenWebViewOptions): Promise<unknown> => appOnly('openWebView'),
   sharedCache: {
     get: <T = unknown>(namespace: string, key: string): T | null => {
       const ns = namespace.trim();
