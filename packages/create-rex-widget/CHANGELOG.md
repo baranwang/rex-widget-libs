@@ -1,5 +1,9 @@
 # create-rex-widget
 
+## 3.4.0
+
+No changes in this release.
+
 ## 3.3.0
 
 No changes in this release.
