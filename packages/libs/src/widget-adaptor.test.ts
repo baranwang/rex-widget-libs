@@ -233,3 +233,10 @@ test('WidgetAdaptor.i18n resolves translations using Rex locale fallback order',
   process.env.REX_LOCALE = 'zh-CN';
   expect(WidgetAdaptor.i18n('我的片单')).toBe('我的片单');
 });
+
+test('WidgetAdaptor.alert and openWebView reject outside the Rex App', async () => {
+  await expect(WidgetAdaptor.alert('标题', '内容')).rejects.toThrow('Widget.alert 仅在 Rex App');
+  await expect(WidgetAdaptor.openWebView({ url: 'https://example.com' })).rejects.toThrow(
+    'Widget.openWebView 仅在 Rex App',
+  );
+});

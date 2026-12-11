@@ -161,3 +161,20 @@ test('Rex 0.0.9 custom actions types and BaseWidgetModule.editActions match the 
   expect(getPropertyTypeText(result, 'message')).toBe('string');
   expect(getPropertyTypeText(result, 'refresh')).toBe('boolean');
 });
+
+test('Rex 0.1.0 globalActions, global action params and action result fields match the official guide', () => {
+  const metadata = getInterface('metadata.ts', 'WidgetMetadata');
+  expect(getPropertyTypeText(metadata, 'globalActions')).toBe('WidgetAction[]');
+
+  const globalParams = getInterface('metadata.ts', 'WidgetGlobalActionParams');
+  expect(globalParams.getProperty('moduleId')?.hasQuestionToken()).toBe(false);
+  expect(globalParams.getProperty('actionId')?.hasQuestionToken()).toBe(false);
+  expect(getPropertyTypeText(globalParams, 'callbackUrl')).toBe('string');
+  expect(globalParams.getIndexSignatures()).toHaveLength(1);
+
+  const result = getInterface('metadata.ts', 'WidgetActionResult');
+  expect(getPropertyTypeText(result, 'openUrl')).toBe('string');
+  expect(getPropertyTypeText(result, 'title')).toBe('string');
+  expect(getPropertyTypeText(result, 'callbackAction')).toBe('string');
+  expect(getPropertyTypeText(result, 'globalParams')).toBe('Record<string, string>');
+});
